@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untuk Kamu ✨</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        /* Teks instruksi awal */
+        #instruksi {
+            position: absolute;
+            top: 20%;
+            text-align: center;
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.7);
+            animation: kedip 2s infinite;
+            pointer-events: none;
+            padding: 0 20px;
+        }
+
+        /* Tempat pesan manis muncul */
+        #pesan-box {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 85%;
+            padding: 25px 30px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(255, 105, 180, 0.2);
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.5s ease;
+            pointer-events: none;
+        }
+
+        #pesan-box.tampil {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        #teks-pesan {
+            font-size: 1.4rem;
+            line-height: 1.6;
+            font-weight: 500;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        #counter {
+            position: absolute;
+            bottom: 30px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.5);
+            pointer-events: none;
+        }
+
+        /* Bintang yang muncul saat diklik */
+        .bintang-klik {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 15px 4px #ff7eb3, 0 0 30px 8px #ff758c;
+            pointer-events: none;
+            animation: munculBintang 0.6s ease-out forwards;
+        }
+
+        /* Hati melayang di akhir */
+        .hati {
+            position: absolute;
+            font-size: 24px;
+            pointer-events: none;
+            animation: terbang 3s linear forwards;
+        }
+
+        @keyframes kedip {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes munculBintang {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.8); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.9; }
+        }
+
+        @keyframes terbang {
+            0% { transform: translateY(0) scale(0.5); opacity: 1; }
+            100% { transform: translateY(-100vh) scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="instruksi">Sentuh layar di mana saja untuk menyalakan bintang ✨</div>
+
+    <div id="pesan-box">
+        <p id="teks-pesan"></p>
+    </div>
+
+    <div id="counter">Bintang terkumpul: <span id="jumlah">0</span> / 5</div>
+
+    <script>
+        // --- EDIT PESAN DI SINI ---
+        const namaPacar = "Sayang"; // Ganti dengan nama atau panggilan pacarmu
+        
+        const daftarPesan = [
+            `Hai ${namaPacar}, tahu nggak kenapa langit malam ini kelihatan sepi?`,
+            "Karena bintang paling terangnya lagi baca tulisan ini ✨",
+            "Makasih ya sudah selalu ada dan bikin hari-hariku jauh lebih seru.",
+            "Satu hal yang perlu kamu tahu...",
+            `Kamu adalah alasan favoritku buat tersenyum setiap hari. I love you, ${namaPacar}! ❤️`
+        ];
+        // --------------------------
+
+        let indeks = 0;
+        const instruksi = document.getElementById('instruksi');
+        const pesanBox = document.getElementById('pesan-box');
+        const teksPesan = document.getElementById('teks-pesan');
+        const jumlahEl = document.getElementById('jumlah');
+        const counterEl = document.getElementById('counter');
+
+        // Bikin bintang latar belakang acak
+        for (let i = 0; i < 60; i++) {
+            const bgStar = document.createElement('div');
+            bgStar.style.position = 'absolute';
+            bgStar.style.width = Math.random() * 2 + 'px';
+            bgStar.style.height = bgStar.style.width;
+            bgStar.style.background = 'rgba(255, 255, 255, 0.5)';
+            bgStar.style.borderRadius = '50%';
+            bgStar.style.left = Math.random() * 100 + 'vw';
+            bgStar.style.top = Math.random() * 100 + 'vh';
+            document.body.appendChild(bgStar);
+        }
+
+        // Event saat layar diklik/disentuh
+        document.body.addEventListener('click', (e) => {
+            // Buat bintang menyala di titik klik
+            const bintang = document.createElement('div');
+            bintang.className = 'bintang-klik';
+            bintang.style.left = `${e.clientX - 4}px`;
+            bintang.style.top = `${e.clientY - 4}px`;
+            document.body.appendChild(bintang);
+
+            if (indeks < daftarPesan.length) {
+                instruksi.style.display = 'none';
+                
+                // Efek transisi pesan
+                pesanBox.classList.remove('tampil');
+                setTimeout(() => {
+                    teksPesan.innerText = daftarPesan[indeks];
+                    pesanBox.classList.add('tampil');
+                    indeks++;
+                    jumlahEl.innerText = indeks;
+
+                    // Jika sudah sampai pesan terakhir, munculkan hujan hati
+                    if (indeks === daftarPesan.length) {
+                        counterEl.innerText = "Semua bintang sudah menyala ✨";
+                        hujanHati();
+                    }
+                }, 200);
+            } else {
+                // Setelah selesai, klik layar akan memunculkan hati
+                buatHati(e.clientX, e.clientY);
+            }
+        });
+
+        function buatHati(x, y) {
+            const hati = document.createElement('div');
+            hati.className = 'hati';
+            hati.innerText = ['❤️', '💖', '✨', '🌸'][Math.floor(Math.random() * 4)];
+            hati.style.left = `${x}px`;
+            hati.style.top = `${y}px`;
+            document.body.appendChild(hati);
+
+            setTimeout(() => hati.remove(), 3000);
+        }
+
+        function hujanHati() {
+            setInterval(() => {
+                const x = Math.random() * window.innerWidth;
+                buatHati(x, window.innerHeight);
+            }, 300);
+        }
+    </script>
+</body>
+</html>
